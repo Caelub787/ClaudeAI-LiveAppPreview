@@ -1,0 +1,25 @@
+[Unit]
+Description=Vibe Coding engine
+After=network.target
+
+[Service]
+Type=simple
+User=vibeengine
+WorkingDirectory=/opt/vibe-engine/engine
+EnvironmentFile=/opt/vibe-engine/engine/.env
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=3
+
+# Defense in depth: even if .env is ever misconfigured, refuse to run with a
+# pay-per-token API key set (see engine/src/config.ts for why).
+UnsetEnvironment=ANTHROPIC_API_KEY
+
+# Kept deliberately light: `claude` needs to read/refresh its own credential
+# store under this user's home directory (~/.claude, written by `claude
+# login`), so aggressive sandboxing here (ProtectHome, strict ProtectSystem)
+# would silently break auth. NoNewPrivileges is safe and doesn't interfere.
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
